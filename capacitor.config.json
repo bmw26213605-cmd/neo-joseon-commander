@@ -1,0 +1,12 @@
+{
+  "appId": "com.nobrake.neojoseon",
+  "appName": "네오 조선 야전사령관",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0B1020"
+  }
+}

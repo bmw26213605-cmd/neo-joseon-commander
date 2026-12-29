@@ -1,0 +1,26 @@
+# --- Capacitor / Android build output (android/ is generated on CI by `npx cap add android`) ---
+node_modules/
+android/
+ios/
+.gradle/
+*.iml
+.idea/
+local.properties
+build/
+captures/
+.cxx/
+
+# --- Signing material: NEVER commit keystores or passwords ---
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.base64
+keystore.properties
+signing.properties
+.env
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+*.log
