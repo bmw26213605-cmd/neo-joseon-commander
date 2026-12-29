@@ -22,18 +22,19 @@ if [ -d "$RES_SRC" ]; then
   echo "copied android-res -> android/app/src/main/res"
 fi
 
-# 2) Release signing config + version + portrait lock
+# 2) Release signing config + version + portrait lock + AdMob APPLICATION_ID
 python3 "$ROOT/scripts/patch_android.py" \
   --gradle "$GRADLE" \
   --manifest "$MANIFEST" \
   --version-code "${VERSION_CODE:-1}" \
   --version-name "${VERSION_NAME:-5.1.0}" \
-  --app-id "com.nobrake.neojoseon"
+  --app-id "com.nobrake.neojoseon" \
+  --admob-app-id "ca-app-pub-8813440841888312~4865566717"
 
 # 3) Gradle wrapper executable
 chmod +x "$ROOT/android/gradlew"
 
 echo "--- build.gradle signing/version lines ---"
 grep -nE "signingConfig|versionCode|versionName|applicationId" "$GRADLE" || true
-echo "--- AndroidManifest activity ---"
-grep -nE "screenOrientation|<activity|android:label" "$MANIFEST" || true
+echo "--- AndroidManifest activity & AdMob ---"
+grep -nE "screenOrientation|<activity|android:label|APPLICATION_ID|uses-permission" "$MANIFEST" || true

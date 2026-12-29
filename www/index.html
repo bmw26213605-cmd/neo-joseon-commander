@@ -2040,7 +2040,7 @@ body { display: flex; justify-content: center; align-items: stretch; }
   <!-- 광고 오버레이 -->
   <div class="overlay" id="adOverlay">
     <div class="ad-box">
-      <div class="ad-tag">AD · 보상형 광고 <small>Google AdMob (시뮬레이션)</small></div>
+      <div class="ad-tag">AD · 보상형 광고 <small>웹 미리보기 시뮬레이션</small></div>
       <div class="ad-ring" id="adRing"><b id="adCount">3</b></div>
       <div class="ad-title">보상형 광고 재생 중…</div>
       <div class="ad-sub" id="adSub">잠시 후 보상이 지급됩니다</div>
@@ -2110,6 +2110,8 @@ body { display: flex; justify-content: center; align-items: stretch; }
   <!-- v5: 건의·버그 제보 모달 -->
   <div class="overlay" id="feedbackOverlay"><div class="fb-box" id="feedbackBox"></div></div>
 </div>
+<!-- Google AdMob 보상형 광고 브리지: Android Capacitor 앱에서만 동작, 일반 브라우저에서는 no-op -->
+<script src="admob-bridge.js"></script>
 <script>
 /* =====================================================================
    네오 조선 야전사령관 — 0원 플레이어블 방치형 키우기 RPG 프로토타입
@@ -6082,7 +6084,7 @@ body { display: flex; justify-content: center; align-items: stretch; }
       '<div class="sub-note" style="margin-top:0">※ 실제 출시 시 Google Play 인앱 결제 연동 · 지금은 <b>결제 없는 프로토타입 체험 슬롯</b>입니다.</div></div>';
     /* 1) 광고 제거 패스 */
     h += '<div class="shop-card' + (S.adFree ? ' on' : '') + '" id="shop-adfree"><div class="sc-top"><span class="sc-ico">👑</span><div class="sc-txt"><b>광고 제거 패스</b><span>보상형 광고 3초 대기 없이 즉시 수령</span></div><span class="sc-price">₩4,900/월<br><em>₩19,900 영구</em></span></div>' +
-      '<div class="sc-desc">' + (S.adFree ? '⚡ <b>체험 ON</b> — 모든 보상형 광고가 즉시 지급됩니다.' : '체험 OFF — 광고를 볼 때마다 3초 시뮬레이션이 재생됩니다.') + '</div>' +
+      '<div class="sc-desc">' + (S.adFree ? '⚡ <b>체험 ON</b> — 모든 보상형 광고가 즉시 지급됩니다.' : (isNativeAd() ? '체험 OFF — 광고를 볼 때마다 Google AdMob 보상형 광고가 재생됩니다.' : '체험 OFF — 광고를 볼 때마다 3초 시뮬레이션이 재생됩니다.')) + '</div>' +
       '<div class="sc-row"><span class="sc-state">' + (S.adFree ? '체험 ON' : '체험 OFF') + '</span><button type="button" class="btn sm ' + (S.adFree ? 'ghost' : '') + '" data-a="adpass">' + (S.adFree ? '체험 OFF' : '체험 ON') + '</button></div></div>';
     /* 2) 초보자 스타터 팩 */
     h += '<div class="shop-card' + (S.shop.starter ? ' on' : '') + '" id="shop-starter"><div class="sc-top"><span class="sc-ico">🎁</span><div class="sc-txt"><b>초보자 스타터 팩</b><span>계정당 1회 한정 · 초반 성장 가속</span></div><span class="sc-price">₩1,900<br><em>1회 한정</em></span></div>' +
@@ -6117,11 +6119,11 @@ body { display: flex; justify-content: center; align-items: stretch; }
     h += '<div class="adpass-card' + (S.adFree ? ' on' : '') + '">' +
       '<div class="ap-top"><div class="ap-ico">👑</div><div class="ap-txt"><b>광고 제거 패스</b><span>출시 시 월정액 / 영구 인앱 결제 슬롯 (프로토타입 · 체험용)</span></div></div>' +
       '<div class="ap-desc">' + (S.adFree
-        ? '⚡ <b>체험 ON</b> — 보상형 광고가 <b>3초 대기 없이 즉시</b> 수령됩니다. 쿨타임·일일 한도는 그대로 적용됩니다.'
-        : '체험 OFF — 보상형 광고를 볼 때마다 3초 시뮬레이션이 재생됩니다. 체험 ON 시 모든 광고 보상을 즉시 받을 수 있습니다.') + '</div>' +
+        ? '⚡ <b>체험 ON</b> — 보상형 광고가 <b>광고 시청 없이 즉시</b> 수령됩니다. 쿨타임·일일 한도는 그대로 적용됩니다.'
+        : (isNativeAd() ? '체험 OFF — 보상형 광고를 볼 때마다 Google AdMob 보상형 광고가 재생됩니다. 체험 ON 시 모든 광고 보상을 즉시 받을 수 있습니다.' : '체험 OFF — 보상형 광고를 볼 때마다 3초 시뮬레이션이 재생됩니다. 체험 ON 시 모든 광고 보상을 즉시 받을 수 있습니다.')) + '</div>' +
       '<div class="ap-row"><span class="ap-price">₩4,900 / 월 · ₩19,900 영구 <small>출시 예정</small></span>' +
       '<button type="button" class="btn sm ' + (S.adFree ? 'ghost' : '') + '" data-a="adpass" id="adPassBtn">' + (S.adFree ? '체험 OFF' : '체험 ON') + '</button></div></div>';
-    h += '<div class="card"><h3 class="card-title">📺 보상형 광고 버프<span class="hint">선택형 · 강제 팝업 없음</span></h3><div class="sub-note" style="margin-top:0">원할 때만 버튼을 눌러 광고를 보고 보상을 받습니다. 지금은 <b>Google AdMob 보상형 광고 시뮬레이션(3초)</b>이며, 출시 후에는 이 버튼이 실제 보상형 광고에 연결됩니다.</div></div>';
+    h += '<div class="card"><h3 class="card-title">📺 보상형 광고 버프<span class="hint">선택형 · 강제 팝업 없음</span></h3><div class="sub-note" style="margin-top:0">원할 때만 버튼을 눌러 광고를 보고 보상을 받습니다. ' + (isNativeAd() ? '버튼을 누르면 <b>Google AdMob 보상형 광고</b>가 재생되며, 광고를 끝까지 본 뒤 보상이 지급됩니다.' : '웹 미리보기에서는 <b>3초 시뮬레이션</b>으로 동작하며, Android 앱에서는 <b>Google AdMob 보상형 광고</b>가 재생됩니다.') + '</div></div>';
     AD_DEFS.forEach(function (d) {
       h += '<div class="ad-card" id="adc-' + d.k + '"><div class="ad-ico">' + d.ico + '</div><div class="ad-txt"><b>' + d.name + '</b><span>' + d.desc + '</span><div class="ad-status" id="adst-' + d.k + '"></div></div><button type="button" class="btn" data-a="ad" data-k="' + d.k + '" id="adbtn-' + d.k + '">광고 보고 받기</button></div>';
     });
@@ -6461,17 +6463,36 @@ body { display: flex; justify-content: center; align-items: stretch; }
 
   /* ---------- 광고 ---------- */
   var adState = null, adTimer = null;
+  /* Android Capacitor 앱에서는 admob-bridge.js 가 실제 Google AdMob 보상형 광고를 재생한다 */
+  function isNativeAd() { return !!(window.NJCAdMob && window.NJCAdMob.isNative && window.NJCAdMob.isNative()); }
   function startAd(kind) {
     if (adState) return;
     if (kind === 'supply' && now() < S.meta.adPullUntil) { sfx('fail'); toast('쿨타임 중입니다 · ' + mmss(S.meta.adPullUntil - now()) + ' 후 가능'); return; }
     if (kind === 'enhitems' && now() < (S.enhAdUntil || 0)) { sfx('fail'); toast('쿨타임 중입니다 · ' + mmss(S.enhAdUntil - now()) + ' 후 가능'); return; }
     if (kind === 'secret' && S.secret.adDay === dayKey()) { sfx('fail'); toast('오늘 광고 도전권은 이미 받았습니다 — 자정 리셋'); return; }
     if (kind === 'arena' && now() < (S.arena.tixAdUntil || 0)) { sfx('fail'); toast('쿨타임 중입니다 · ' + mmss(S.arena.tixAdUntil - now()) + ' 후 가능'); return; }
-    /* 👑 광고 제거 패스 체험 ON — 3초 대기 없이 즉시 수령 (쿨타임·1회성 보상 가드는 동일하게 적용) */
+    /* 👑 광고 제거 패스 체험 ON — 광고 대기 없이 즉시 수령 (쿨타임·1회성 보상 가드는 동일하게 적용) */
     if (S.adFree) { finishAd(kind, true); return; }
+    /* 📺 실제 Google AdMob 보상형 광고 (Android 앱) — 보상 획득 이벤트(Rewarded)가 왔을 때에만 finishAd 로 지급 */
+    if (isNativeAd()) {
+      adState = { kind: kind, left: 0 };
+      sfx('click');
+      var loadTip = setTimeout(function () { if (adState) toast('📺 광고를 불러오는 중…', 'cy'); }, 700);
+      window.NJCAdMob.showRewarded(kind, function (res) {
+        clearTimeout(loadTip);
+        adState = null;
+        var r = res && res.result;
+        if (r === 'rewarded') { finishAd(kind); }
+        else if (r === 'dismissed') { sfx('fail'); toast('광고를 끝까지 보지 않아 보상이 지급되지 않았습니다'); }
+        else if (r === 'busy') { toast('광고 화면을 닫는 중입니다 — 잠시 후 다시 시도해 주세요', 'cy'); }
+        else { sfx('fail'); toast('📺 광고를 불러오지 못했습니다 — 잠시 후 다시 시도해 주세요'); }
+      });
+      return;
+    }
+    /* 🌐 일반 브라우저(웹 미리보기) — 기존 3초 시뮬레이션 유지 */
     adState = { kind: kind, left: 3 };
     $('adCount').textContent = '3';
-    $('adSub').textContent = '잠시 후 보상이 지급됩니다 · 실제 출시 시 Google AdMob 보상형 광고 연결';
+    $('adSub').textContent = '잠시 후 보상이 지급됩니다 · 웹 미리보기 시뮬레이션 (Android 앱에서는 실제 광고)';
     $('adRing').style.background = 'conic-gradient(var(--cyan) 0deg, rgba(56,189,248,.14) 0deg)';
     $('adOverlay').classList.add('on');
     sfx('click');
@@ -6483,7 +6504,7 @@ body { display: flex; justify-content: center; align-items: stretch; }
       $('adRing').style.background = 'conic-gradient(var(--cyan) ' + deg + 'deg, rgba(56,189,248,.14) ' + deg + 'deg)';
       if (adState.left > 0) {
         $('adCount').textContent = String(adState.left);
-        $('adSub').textContent = '잠시 후 보상이 지급됩니다 · 실제 출시 시 Google AdMob 보상형 광고 연결';
+        $('adSub').textContent = '잠시 후 보상이 지급됩니다 · 웹 미리보기 시뮬레이션 (Android 앱에서는 실제 광고)';
       } else {
         $('adCount').textContent = '✓';
         $('adSub').textContent = '보상 지급 완료!';
@@ -7346,7 +7367,7 @@ body { display: flex; justify-content: center; align-items: stretch; }
     S.adFree = !S.adFree;
     saveNow();
     sfx('click');
-    toast(S.adFree ? '👑 광고 제거 패스 체험 ON — 광고 보상을 즉시 받습니다' : '광고 제거 패스 체험 OFF — 3초 광고 시뮬레이션이 재생됩니다', S.adFree ? 'gold' : '');
+    toast(S.adFree ? '👑 광고 제거 패스 체험 ON — 광고 보상을 즉시 받습니다' : (isNativeAd() ? '광고 제거 패스 체험 OFF — 실제 보상형 광고가 재생됩니다' : '광고 제거 패스 체험 OFF — 3초 광고 시뮬레이션이 재생됩니다'), S.adFree ? 'gold' : '');
     refreshUI();
   }
 

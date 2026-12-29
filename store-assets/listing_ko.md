@@ -1,7 +1,8 @@
 # 🏪 Google Play 스토어 등록 정보 (초안) — 네오 조선 야전사령관
 
-> 기준 버전: **v5.1** (`mini-apps/neo-joseon-commander/index.html`, seen `ppmo_n72ITQGVFQk7EfFGBgfbhApi7EcOjKhHi_9zmV0`)
-> 패키지 ID: `com.nobrake.neojoseon` · 작성일: 2026-12-29
+> 기준 버전: **v5.1** (`mini-apps/neo-joseon-commander/index.html`, seen `ppmo_n72ITQGVFQk7EfFGBgfbhApi7EcOjKhHi_9zmV0`) + AdMob 보상형 브리지
+> 패키지 ID: `com.nobrake.neojoseon` · 작성일: 2026-12-29 (AdMob 연결 반영 갱신)
+> AdMob App ID: **`ca-app-pub-8813440841888312~4865566717`** · Rewarded 광고 단위: **`ca-app-pub-8813440841888312/7595195505`** · 퍼블리셔: `ca-app-pub-8813440841888312`
 > Play Console 입력란에 그대로 복사해 붙여넣을 수 있게 정리했습니다. **[확인 필요]** 표시는 제출 전 실제 값과 대조하세요.
 
 ---
@@ -16,7 +17,7 @@
 | 태그 (최대 5개) | 방치형(IDLE) · RPG · 시뮬레이션 · 전략 · 캐주얼 |
 | 연락처 이메일 | `bmw26213605@gmail.com` |
 | 개인정보처리방침 URL | `https://bmw26213605-cmd.github.io/neo-joseon-commander/privacy-policy/` |
-| 광고 포함 여부 | **예** — Google AdMob 보상형 광고(선택형, 1차 출시 기준) |
+| 광고 포함 여부 | **예** — Google AdMob 보상형 광고(선택형). SDK 연결 완료: `@capacitor-community/admob` 6.2.0 + `www/admob-bridge.js`, App ID `ca-app-pub-8813440841888312~4865566717`, Rewarded `ca-app-pub-8813440841888312/7595195505` |
 | 인앱 결제 | **없음** (1차 출시) |
 | 앱 액세스 | **모든 기능을 로그인 없이 사용 가능** |
 | 타깃층 | **만 13세 이상** (아동 대상 아님) |
@@ -142,15 +143,15 @@
 
 ## 7. 데이터 보안 양식 초안 (Play Console «정책 > 앱 콘텐츠 > 데이터 보안»)
 
-> **전제**: 1차 출시 빌드에 **Google AdMob 보상형 광고 SDK가 실제로 연결되어 있는 경우**의 답변입니다.
-> ⚠️ **v5.1 HTML은 현재 광고 화면이 ‘시뮬레이션’이며 AdMob SDK 호출이 들어 있지 않습니다.** AdMob을 연결하지 않고 그대로 출시하면 아래 ‘AdMob 미연결 시’ 항목대로 답해야 합니다.
+> **전제**: 1차 출시 빌드에 **Google AdMob 보상형 광고 SDK가 실제로 연결되어 있습니다.** (Android 빌드: `@capacitor-community/admob` 6.2.0 + `AndroidManifest` APPLICATION_ID 메타데이터 + `www/admob-bridge.js`)
+> ※ 웹 미리보기(`www/index.html`을 브라우저에서 바로 열었을 때)는 3초 시뮬레이션이지만, **Android 앱 빌드는 실제 AdMob SDK 호출**입니다. AdMob을 전혀 넣지 않은 별도 빌드를 낼 때만 아래 7-3을 사용하세요.
 > (근거: Google 공식 “Google Play data disclosure — Google Mobile Ads SDK” 문서, 2026-12 기준)
 
 ### 7-1. 먼저 답하는 상단 질문
 
 | 질문 | 초안 답변 |
 | --- | --- |
-| 앱이 필수 사용자 데이터 유형을 수집하거나 공유합니까? | **예** (AdMob 연결 시) / **아니요** (AdMob 미연결 시) |
+| 앱이 필수 사용자 데이터 유형을 수집하거나 공유합니까? | **예** (AdMob SDK 포함 Android 빌드 기준) |
 | 앱이 수집하는 모든 사용자 데이터가 전송 중 암호화됩니까? | **예** — AdMob SDK 데이터는 TLS로 암호화, 운영자 서버 없음 |
 | 사용자가 데이터 삭제를 요청할 수 있는 방법을 제공합니까? | 해당 없음(계정 없음) — 선택: ‘앱 데이터를 기기에서 삭제(앱 삭제/설정에서 데이터 삭제)’ 안내. 계정 생성 기능이 없으면 삭제 URL 요구 대상 아님 |
 | 앱이 신용 점수·금융 정보를 수집합니까? | 아니요 |
@@ -169,7 +170,7 @@
 - ‘선택 사항(Optional)’ 표시: AdMob SDK는 자동 수집이라 **필수(아니요)** 로 표기하는 것이 일반적입니다. (앱에서 광고 ID 수집을 막는 설정을 넣지 않은 경우)
 - 「데이터 안전 섹션 > 추가 정보」에 "게임 진행 데이터는 기기 내부(localStorage)에만 저장됩니다" 기재 가능.
 
-### 7-3. AdMob 미연결 시(현재 v5.1 HTML 그대로 출시하는 경우)
+### 7-3. AdMob 미연결 빌드(웹 전용·광고 없는 테스트 빌드)인 경우만
 
 | 질문 | 답변 |
 | --- | --- |
@@ -185,7 +186,7 @@
 | 항목 | 초안 답변 | 비고 |
 | --- | --- | --- |
 | 앱 액세스 | **모든 기능이 제한 없이 사용 가능** (로그인·초대코드 없음) | 게임 시작 시 닉네임 입력은 **선택**이며 ‘나중에’ 가능 |
-| 광고 | **예 — 앱에 광고가 포함됨** | 보상형 광고만, 강제 전면광고 없음 |
+| 광고 | **예 — 앱에 광고가 포함됨** | 보상형 광고만(Google AdMob, `ca-app-pub-8813440841888312/7595195505`), 강제 전면광고 없음. 빌드에 SDK 포함 확인됨 |
 | 앱 콘텐츠 — 정부 앱 | 아니요 | — |
 | 뉴스 앱 | 아니요 | — |
 | COVID-19 접촉 추적/상태 앱 | 아니요 | — |
@@ -232,5 +233,34 @@ $ python3 tmp/neo-joseon/launch-kit/check_listing.py
 - [ ] Play Console에 앱 만들기(이름·언어 한국어·무료·게임) → 앱 번들 업로드
 - [ ] 스토어 등록정보(§2~5) 붙여넣기 + 아이콘·배너·스크린샷 업로드
 - [ ] 콘텐츠 등급(§6) · 데이터 보안(§7) · 광고 포함 · 타깃층(§8) 설문 완료
-- [ ] **AdMob 연결 여부 최종 결정** — 연결하려면 AdMob 앱 ID·보상형 광고 단위 ID 발급 후 Capacitor AdMob 플러그인과 `startAd(kind)` 교체 작업이 별도로 필요(이 키트에는 미포함). 미연결이면 §7-3과 ‘광고 없음’으로 제출
-- [ ] 내부 테스트 트랙으로 먼저 설치해 실기기 확인 → 비공개 테스트(12명·14일) → 프로덕션 출시
+- [ ] **AdMob 콘솔 마무리** — ✅ SDK 연결은 완료(아래 §12). 남은 사람 작업: (1) AdMob 결제 프로필(지급 정보) 승인 (2) `app-ads.txt` 를 도메인 루트 `bmw26213605-cmd.github.io` 저장소에 게시 → `https://bmw26213605-cmd.github.io/app-ads.txt` 확인 (3) Play Console 스토어 등록정보 ‘웹사이트’에 `https://bmw26213605-cmd.github.io/` 입력 (4) AdMob 콘솔에서 광고 단위 `Rewarded` 활성·app-ads.txt 검증 확인
+- [ ] 내부 테스트 트랙으로 먼저 설치해 실기기 확인(광고 버튼 → 실제 보상형 광고 → 끝까지 보면 보상 지급 / 중간 닫기면 미지급) → 비공개 테스트(12명·14일) → 프로덕션 출시
+
+---
+
+## 12. AdMob 광고 연결 기록 (2026-12-29)
+
+| 항목 | 값 |
+| --- | --- |
+| AdMob 앱 | 네오 조선 야전사령관 (`com.nobrake.neojoseon`) |
+| App ID | `ca-app-pub-8813440841888312~4865566717` |
+| 보상형(Rewarded) 광고 단위 ID | `ca-app-pub-8813440841888312/7595195505` |
+| 퍼블리셔 ID | `ca-app-pub-8813440841888312` |
+| 플러그인 | `@capacitor-community/admob` `^6.2.0` (Capacitor 6.2.x · compileSdk 34 · JDK 17 · play-services-ads 23.0.0) |
+| app-ads.txt | `google.com, pub-8813440841888312, DIRECT, f08c47fec0942fa0` ( 저장소 루트 `app-ads.txt` + 도메인 루트 `bmw26213605-cmd.github.io` 에 게시 필요) |
+
+**연결 파일**
+- `package.json` — `@capacitor-community/admob: ^6.2.0`
+- `www/admob-bridge.js` — 네이티브 `window.Capacitor.Plugins.AdMob` 래퍼로 `initialize` 1회 · `prepareRewardVideoAd({adId, isTesting:false})` → `showRewardVideoAd()` · **`onRewardedVideoAdReward` 이벤트 수신 시에만 1회 보상** · 중간 닫기/로드 실패/타임아웃/중복 요청 가드. 일반 브라우저에서는 no-op(기존 3초 시뮬레이션 유지)
+- `www/index.html` — `<script src="admob-bridge.js">` + `isNativeAd()` / `startAd(kind)` Android 분기(보상 성공 시에만 `finishAd(kind)`)
+- `scripts/patch_android.py` — `AndroidManifest.xml` 에 `com.google.android.gms.ads.APPLICATION_ID` 메타데이터 + INTERNET/ACCESS_NETWORK_STATE 권한 멱등 주입 (`AD_ID` 는 play-services-ads-lite 23.0.0 라이브러리 매니페스트에서 자동 머지)
+- `scripts/check_www.py` — AdMob 브리지 연결·ID·이벤트 검증 추가
+
+**테스트 중 광고 확인**
+- 실제 광고 단위가 승인되기 전에는 `?admob_testing=1` (또는 `window.NJC_ADMOB_TESTING = true`) 로 Google 샘플 보상형 광고(`ca-app-pub-3940256099942544/5224354917`)를 재생할 수 있음. 출시 기본값은 `isTesting:false`.
+
+**사람이 남은 작업**
+- AdMob 결제 프로필(지급 정보) 등록·승인 (아직 안 했으면 필요)
+- `app-ads.txt` → 도메인 루트 `bmw26213605-cmd.github.io` 저장소에 게시 + Play 스토어 ‘웹사이트’에 `https://bmw26213605-cmd.github.io/` 입력 + AdMob app-ads.txt 검증
+- (EEA/영국까지 배포하면) UMP 동의 메시지·앱 코드 호출 추가. 국내 배포만이면 불요.
+- 인앱 결제(광고 제거 패스)는 여전히 미연동 — ‘인앱 결제 없음’으로 제출
