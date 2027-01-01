@@ -193,12 +193,92 @@ def patch_manifest(path, admob_app_id=ADMOB_APP_ID):
         sys.exit('ERROR: AdMob APPLICATION_ID meta-data was not injected correctly in ' + path)
 
 
+def patch_sdk_versions(root, compile_sdk, target_sdk, min_sdk, agp_version, gradle_version, build_tools):
+    """Play Console 2026 요구: targetSdk 36 / compileSdk 36 / minSdk 24.
+    Capacitor 6 템플릿(AGP 8.2.1 · Gradle 8.2.1)은 compileSdk 36을 지원하지 않으므로
+    변수 스크립트와 AGP·Gradle 버전도 함께 올린다(멱등)."""
+    vars_path = os.path.join(root, 'android', 'variables.gradle')
+    root_gradle = os.path.join(root, 'android', 'build.gradle')
+    app_gradle = os.path.join(root, 'android', 'app', 'build.gradle')
+    wrapper = os.path.join(root, 'android', 'gradle', 'wrapper', 'gradle-wrapper.properties')
+    props = os.path.join(root, 'android', 'gradle.properties')
+    for f in (vars_path, root_gradle, app_gradle, wrapper):
+        if not os.path.isfile(f):
+            sys.exit('ERROR: android project file missing: ' + f)
+
+    # 1) variables.gradle: minSdk / compileSdk / targetSdk
+    v = open(vars_path, encoding='utf-8').read()
+    v2 = v
+    for key, val in (('minSdkVersion', min_sdk), ('compileSdkVersion', compile_sdk), ('targetSdkVersion', target_sdk)):
+        v2, n = re.subn(r'(\b%s\s*=\s*)\d+' % key, r'\g<1>%d' % val, v2)
+        if n < 1:
+            v2 += '\n%s = %d\n' % (key, val)
+    if v2 != v:
+        open(vars_path, 'w', encoding='utf-8').write(v2)
+
+    # 2) root build.gradle: Android Gradle Plugin 버전
+    rg = open(root_gradle, encoding='utf-8').read()
+    rg2, n = re.subn(r"com\.android\.tools\.build:gradle:[0-9][0-9A-Za-z.\-]*", 'com.android.tools.build:gradle:' + agp_version, rg)
+    if n != 1:
+        sys.exit('ERROR: AGP classpath line not found in ' + root_gradle)
+    if rg2 != rg:
+        open(root_gradle, 'w', encoding='utf-8').write(rg2)
+
+    # 3) gradle wrapper 배포판
+    w = open(wrapper, encoding='utf-8').read()
+    w2, n = re.subn(r'gradle-[0-9][0-9A-Za-z.\-]*-(all|bin)\.zip', 'gradle-%s-bin.zip' % gradle_version, w)
+    if n != 1:
+        sys.exit('ERROR: gradle distributionUrl not found in ' + wrapper)
+    if w2 != w:
+        open(wrapper, 'w', encoding='utf-8').write(w2)
+
+    # 4) app/build.gradle: buildToolsVersion 명시(설치해 둔 36.0.0 사용)
+    ag = open(app_gradle, encoding='utf-8').read()
+    ag2 = ag
+    if 'buildToolsVersion' in ag2:
+        ag2 = re.sub(r'buildToolsVersion\s+["\'][^"\']*["\']', 'buildToolsVersion "%s"' % build_tools, ag2, count=1)
+    else:
+        ag2, n = re.subn(r'(\n(\s*)compileSdk\s+[^\n]+)', r'\1\n\2buildToolsVersion "%s"' % build_tools, ag2, count=1)
+        if n != 1:
+            sys.exit('ERROR: compileSdk line not found in ' + app_gradle)
+    if ag2 != ag:
+        open(app_gradle, 'w', encoding='utf-8').write(ag2)
+
+    # 5) gradle.properties: 신 SDK용 경고 억제 + 필요 시 SDK 자동 다운로드 허용
+    pr = open(props, encoding='utf-8').read() if os.path.isfile(props) else ''
+    for line in ('android.suppressUnsupportedCompileSdk=%d' % compile_sdk, 'android.builder.sdkDownload=true'):
+        k = line.split('=')[0]
+        if k not in pr:
+            pr = (pr.rstrip('\n') + '\n' if pr else '') + line + '\n'
+    open(props, 'w', encoding='utf-8').write(pr)
+
+    v3 = open(vars_path, encoding='utf-8').read()
+    vm = re.search(r'minSdkVersion\s*=\s*(\d+)', v3)
+    cm = re.search(r'compileSdkVersion\s*=\s*(\d+)', v3)
+    tm = re.search(r'targetSdkVersion\s*=\s*(\d+)', v3)
+    am = re.search(r'com\.android\.tools\.build:gradle:([0-9][0-9A-Za-z.\-]*)', open(root_gradle, encoding='utf-8').read())
+    wm = re.search(r'gradle-([0-9][0-9A-Za-z.\-]*)-bin\.zip', open(wrapper, encoding='utf-8').read())
+    print('patched SDK config: minSdk=%s compileSdk=%s targetSdk=%s buildTools=%s AGP=%s Gradle=%s' % (
+        vm and vm.group(1), cm and cm.group(1), tm and tm.group(1), build_tools,
+        am and am.group(1), wm and wm.group(1)))
+    if not (vm and cm and tm and am and wm):
+        sys.exit('ERROR: SDK config patch did not apply cleanly')
+    if int(tm.group(1)) < 36 or int(cm.group(1)) < 36 or int(vm.group(1)) < 24:
+        sys.exit('ERROR: SDK levels below required (minSdk 24 / compileSdk 36 / targetSdk 36)')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--gradle', required=True)
     ap.add_argument('--manifest', required=True)
-    ap.add_argument('--version-code', type=int, default=2)
-    ap.add_argument('--version-name', default='6.0.0')
+    ap.add_argument('--version-code', type=int, default=3)
+    ap.add_argument('--version-name', default='6.1.0')
+    ap.add_argument('--compile-sdk', type=int, default=36)
+    ap.add_argument('--target-sdk', type=int, default=36)
+    ap.add_argument('--min-sdk', type=int, default=24)
+    ap.add_argument('--agp-version', default='8.11.1')
+    ap.add_argument('--gradle-version', default='8.13')
+    ap.add_argument('--build-tools', default='36.0.0')
     ap.add_argument('--app-id', default='com.nobrake.neojoseon')
     ap.add_argument('--admob-app-id', default=ADMOB_APP_ID)
     a = ap.parse_args()
@@ -209,6 +289,8 @@ def main():
         sys.exit('ERROR: manifest not found: ' + a.manifest)
     patch_gradle(a.gradle, a.version_code, a.version_name, a.app_id)
     patch_manifest(a.manifest, a.admob_app_id)
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(a.gradle))))
+    patch_sdk_versions(root, a.compile_sdk, a.target_sdk, a.min_sdk, a.agp_version, a.gradle_version, a.build_tools)
 
 
 if __name__ == '__main__':
