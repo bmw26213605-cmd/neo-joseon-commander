@@ -2,7 +2,7 @@
 # Prepare the generated Capacitor Android project for a release build.
 # Called by .github/workflows/build-aab.yml AFTER `npx cap add android` / `npx cap sync android`.
 #
-#   VERSION_CODE=1 VERSION_NAME=5.1.0 bash scripts/prepare_android.sh
+#   VERSION_CODE=2 VERSION_NAME=6.0.0 bash scripts/prepare_android.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -26,8 +26,8 @@ fi
 python3 "$ROOT/scripts/patch_android.py" \
   --gradle "$GRADLE" \
   --manifest "$MANIFEST" \
-  --version-code "${VERSION_CODE:-1}" \
-  --version-name "${VERSION_NAME:-5.1.0}" \
+  --version-code "${VERSION_CODE:-2}" \
+  --version-name "${VERSION_NAME:-6.0.0}" \
   --app-id "com.nobrake.neojoseon" \
   --admob-app-id "ca-app-pub-8813440841888312~4865566717"
 

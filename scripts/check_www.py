@@ -21,6 +21,13 @@ ADMOB_BRIDGE = 'admob-bridge.js'
 ADMOB_APP_ID = 'ca-app-pub-8813440841888312~4865566717'
 ADMOB_REWARDED_UNIT_ID = 'ca-app-pub-8813440841888312/7595195505'
 
+# v5.2+: quoted strings that look like asset names but are NOT fetched files:
+#   neo_joseon_card.png — download="..." filename of the runtime-generated share-card blob (canvas.toBlob)
+DOWNLOAD_ONLY_NAMES = {'neo_joseon_card.png'}
+# v5.2+: the only http(s) URL allowed in the page — the game's own web-demo address shown as TEXT in the
+#   share-card / share text constant (WEB_URL). It is never fetched (no script/link/img/fetch uses it).
+ALLOWED_DISPLAY_URLS = {'https://bmw26213605-cmd.github.io/neo-joseon-commander/'}
+
 
 def main():
     if not os.path.isfile(INDEX):
@@ -39,6 +46,8 @@ def main():
 
     missing = []
     for ref in sorted(quoted):
+        if ref in DOWNLOAD_ONLY_NAMES:
+            continue
         if re.match(r'^[a-z]+://', ref):
             errors.append('external asset reference: ' + ref)
             continue
@@ -49,7 +58,7 @@ def main():
         errors.append('missing asset files: ' + ', '.join(missing))
 
     # 3) no remote http(s) resource in the page (and in local .js assets)
-    remote = sorted(set(re.findall(r'https?://[^\s"\'<>)]+', html)))
+    remote = sorted(set(u for u in re.findall(r'https?://[^\s"\'<>)]+', html) if u not in ALLOWED_DISPLAY_URLS))
     if remote:
         errors.append('external URLs found (offline app expected none): ' + ', '.join(remote[:5]))
     js_files = sorted(f for f in os.listdir(WWW) if f.endswith('.js'))
